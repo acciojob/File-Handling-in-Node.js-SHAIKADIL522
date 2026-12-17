@@ -22,16 +22,12 @@ fs.createReadStream(csvFilePath)
     columnExists = headers.includes(columnName);
   })
   .on('data', (data) => {
-    if (!columnExists) return;
+    if (!columnExists) return; // invalid column: sum stays 0
     const value = parseFloat(data[columnName]);
     if (!isNaN(value)) {
       sum += value;
     }
   })
   .on('end', () => {
-    if (!columnExists) {
-      console.log(`Column "${columnName}" not found. The sum of ${columnName} is: 0`);
-      return;
-    }
-    console.log(`The sum of ${columnName} is: ${sum}`);
+    console.log(`The sum of ${columnName} is: ${columnExists ? sum : 0}`);
   });
