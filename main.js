@@ -10,6 +10,7 @@ if (!csvFilePath || !columnName) {
 }
 
 let sum = 0;
+let columnExists = false;
 
 fs.createReadStream(csvFilePath)
   .on('error', (err) => {
@@ -17,12 +18,20 @@ fs.createReadStream(csvFilePath)
     process.exit(1);
   })
   .pipe(csv())
+  .on('headers', (headers) => {
+    columnExists = headers.includes(columnName);
+  })
   .on('data', (data) => {
+    if (!columnExists) return;
     const value = parseFloat(data[columnName]);
     if (!isNaN(value)) {
       sum += value;
     }
   })
   .on('end', () => {
+    if (!columnExists) {
+      console.log(`Column "${columnName}" not found. The sum of ${columnName} is: 0`);
+      return;
+    }
     console.log(`The sum of ${columnName} is: ${sum}`);
   });
